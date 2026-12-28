@@ -1,0 +1,12 @@
+# KiCad churn (autosaves, GUI locks, backups, per-user state)
+*-backups/
+*.kicad_prl
+fp-info-cache
+~*.lck
+_autosave-*
+*-save.kicad_*
+*.kicad_pcb-bak
+*.kicad_sch-bak
+
+# akcli workspace state (journal + rotated backups)
+.akcli/

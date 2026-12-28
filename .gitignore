@@ -1,0 +1,10 @@
+# KiCad working files
+*.lck
+*.kicad_prl
+*-backups/
+.history/
+fp-info-cache
+
+# made by the scripts
+hardware/board/nfc-card.net
+__pycache__/
