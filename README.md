@@ -8,7 +8,7 @@ A business card that is also a circuit board. Tap it with a phone and it opens [
 
 ![3D view of the back](images/back.png)
 
-The seven LEDs are the seven stars of the Big Dipper, starting at the traveller's lantern.
+The seven LEDs are the seven stars of the Big Dipper, starting at the traveller's lantern. On the back, the key ring hole is Polaris, the star the northern sky turns around, and the lines are the trails of real stars at their true distances from it.
 
 ## How it works
 
@@ -71,7 +71,7 @@ The power available from the field comes from NXP's own measurements ([AN11578](
 
 ## Making one
 
-[fab/rev-a](fab/rev-a) holds the same data in two zips that differ only in file names: [one for LionCircuits](fab/rev-a/nfc-card-rev-a-lioncircuits.zip) and [one with KiCad's own names](fab/rev-a/nfc-card-rev-a-zbotic-v2.zip) for other makers.
+Send [fab/zbotic-gerbers.zip](fab/zbotic-gerbers.zip) to the board maker. It holds the Gerber and drill files, named the way KiCad names them.
 
 | Setting | Value |
 |---|---|
@@ -81,7 +81,7 @@ The power available from the field comes from NXP's own measurements ([AN11578](
 | Copper | 35 µm (1 oz) |
 | Thickness | 0.8 mm, or 1.6 mm if that is cheaper |
 | Smallest track and gap | 0.2 mm |
-| Holes | 15 plated (0.3 and 0.4 mm), 1 unplated 4 mm |
+| Holes | 25 plated (0.3, 0.4 and 0.5 mm), 1 unplated 4 mm |
 
 The name, links and QR code on the board are mine, so change them before making your own.
 
@@ -105,6 +105,7 @@ Needs KiCad 10, ngspice and Python with numpy.
 
 - [KiCad](https://www.kicad.org) and its symbol, footprint and 3D model libraries (CC-BY-SA 4.0 with the KiCad library exception).
 - Lettering: [Share Tech Mono](https://fonts.google.com/specimen/Share+Tech+Mono) by Carrois Type Design, SIL Open Font License 1.1.
+- Star positions: Yale Bright Star Catalogue, 5th edition (Hoffleit and Warren, 1991).
 - The line on the back is Richard Feynman's.
 - Earlier cards that showed what works: [WiHarper/nfc_card](https://github.com/WiHarper/nfc_card) (the 300 ms wait), [XuanyouLiu/pcb-business-card](https://github.com/XuanyouLiu/pcb-business-card) (the same NFC chip) and [Raziz1/PCB_Business_Card](https://github.com/Raziz1/PCB_Business_Card) (what happens when an LED draws too much). No files were copied from them.
 

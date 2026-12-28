@@ -52,3 +52,17 @@ if __name__=='__main__':
         K.FootprintSave(str(D),fp)
     p=pts(); L=sum(math.dist(a,b) for a,b in zip(p,p[1:])); json.dump(p,open(pathlib.Path(__file__).parent/'coil.json','w'))
     print('inner end',end,'outer end',start,'jumper lands',jin,'| track length %.0f mm, resistance %.2f ohm'%(L,1.72e-5*L/(TW*.035)))
+
+# Key-ring hole: bare-metal ring 1 mm wide, 0.5 mm from the hole, with ten 0.5 mm plated holes.
+# The 0.6 mm gap, in the same place on both sides, keeps the ring from being a closed loop next to the antenna.
+def key_ring(ri=2.5,ro=3.5,gap=.6,n=10,dr=.5,m=72):
+    g0=-.75*math.pi; rm=(ri+ro)/2; P=[]
+    for r,rev in((ro,0),(ri,1)):
+        h=math.asin(gap/2/r); a=[g0+h+(2*math.pi-2*h)*i/m for i in range(m+1)]; P+=[(r*math.cos(v),r*math.sin(v)) for v in(a[::-1] if rev else a)]
+    ax,ay=rm*math.cos(g0+math.pi/n),rm*math.sin(g0+math.pi/n); poly=' '.join(f'(xy {x-ax:.4f} {y-ay:.4f})' for x,y in P)
+    o='(footprint "KeyRing_Hole"\n\t(version 20260206)\n\t(generator "make_footprints")\n\t(layer "F.Cu")\n\t(descr "Bare-metal ring with small plated holes, for a 4 mm key-ring hole cut in the board outline")\n\t(attr exclude_from_pos_files exclude_from_bom board_only allow_soldermask_bridges)\n'
+    o+='\t(property "Reference" "H" (at 0 -4.5 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))\n\t(property "Value" "KeyRing_Hole" (at 0 4.5 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))\n'
+    for s in 'FB': o+=f'\t(pad "1" smd custom (at {ax:.4f} {ay:.4f}) (size 0.8 0.8) (layers "{s}.Cu" "{s}.Mask") (solder_mask_margin 0) (options (clearance outline) (anchor circle)) (primitives (gr_poly (pts {poly}) (width 0) (fill yes))))\n'
+    for i in range(n): v=g0+math.pi/n+2*math.pi*i/n; o+=f'\t(pad "1" thru_hole circle (at {rm*math.cos(v):.4f} {rm*math.sin(v):.4f}) (size 0.9 0.9) (drill {dr}) (layers "*.Cu" "*.Mask") (remove_unused_layers no) (solder_mask_margin 0))\n'
+    return o+')\n'
+if __name__=='__main__': (D/'KeyRing_Hole.kicad_mod').write_text(key_ring())

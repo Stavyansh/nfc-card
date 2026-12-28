@@ -44,6 +44,10 @@ def trail():
         for t in T: yield a[0]+(b_[0]-a[0])*t/L,a[1]+(b_[1]-a[1])*t/L
 def glint(x,y,q): e=.16*q; return [(x,y-q),(x+e,y-e),(x+q,y),(x+e,y+e),(x,y+q),(x-e,y+e),(x-q,y),(x-e,y-e)]
 METAL=[glint(52.0,9.6,1.6),glint(78.8,15.2,1.0),glint(9.8,21.2,1.3),glint(59.0,6.2,.9),[(61.2,10.6),(54.0,14.3),(60.8,11.1)]]
+def key_ring(b):
+    """bare-metal ring round the key-ring hole with ten small plated holes. The 0.6 mm gap keeps it from being a closed loop next to the antenna."""
+    f=K.FootprintLoad(str(HW/'nfc-card.pretty'),'KeyRing_Hole'); f.SetFPID(K.LIB_ID('nfc-card','KeyRing_Hole')); f.SetReference('H1'); f.SetPosition(V(HX,HY)); b.Add(f)
+    for x in f.GetFields(): x.SetVisible(False)
 def metal(P):
     """bare-metal star with its points kept at least 0.16 mm wide, so no thin slivers of copper"""
     s=pset(P); s.Inflate(-mm(.08),K.CORNER_STRATEGY_CHAMFER_ALL_CORNERS,mm(.01)); s.Inflate(mm(.08),K.CORNER_STRATEGY_CHAMFER_ALL_CORNERS,mm(.01))
@@ -89,7 +93,7 @@ def marks(b):
     at=lambda p:(K.ToMM(p.GetPosition().x)-OX,K.ToMM(p.GetPosition().y)-OY); n=0
     for f in b.GetFootprints():
         ref=f.GetReference(); l=K.B_SilkS if f.IsFlipped() else K.F_SilkS; o=[]
-        if ref in('AE1','J1','C3'): continue
+        if ref in('AE1','J1','C3','H1'): continue
         x1,y1=at(f.FindPadByNumber('1'))
         if ref[0]=='U':
             cx,cy=PLACE[ref][:2]; pad=f.FindPadByNumber('1'); h=K.ToMM(pad.GetBoundingBox().GetHeight())/2; d=1 if y1>cy else -1; tip=y1-d*(h+.16); w=.45 if ref=='U1' else .3
@@ -151,8 +155,7 @@ def stage1():
     for p,q in(((RC,0),(W-RC,0)),((W,RC),(W,H-RC)),((W-RC,H),(RC,H)),((0,H-RC),(0,RC))): shape(b,E,K.SHAPE_T_SEGMENT,.05,p=p,q=q)
     for p,m,q in(((0,RC),(s,s),(RC,0)),((W-RC,0),(W-s,s),(W,RC)),((W,H-RC),(W-s,H-s),(W-RC,H)),((RC,H),(s,H-s),(0,H-RC))): shape(b,E,K.SHAPE_T_ARC,.05,p=p,m=m,q=q)
     shape(b,E,K.SHAPE_T_CIRCLE,.05,c=(HX,HY),r=HR)
-    for l in(K.F_Cu,K.F_Mask,K.B_Cu,K.B_Mask):
-        for i in range(10): shape(b,l,K.SHAPE_T_CIRCLE,0,True,c=(HX+2.9*math.cos(i*math.pi/5),HY+2.9*math.sin(i*math.pi/5)),r=.4)
+    key_ring(b)
     for P in METAL: addpoly(b,K.F_Cu,metal(P)); addpoly(b,K.F_Mask,metal(P))
     for nm,P in dict(top=[(0,0),(W,0),(W,5.05),(0,5.05)],bottom=[(0,49.0),(40.6,49.0),(40.6,H),(0,H)],bottom2=[(46.4,49.0),(W,49.0),(W,H),(46.4,H)],left=[(0,0),(5.05,0),(5.05,H),(0,H)],right=[(80.55,0),(W,0),(W,H),(80.55,H)],corner=[(0,0),(24.4,0),(0,24.4)]).items():
         z=K.ZONE(b); z.SetIsRuleArea(True); z.SetZoneName('antenna '+nm); z.SetLayerSet(K.LSET.AllCuMask(2)); z.SetDoNotAllowTracks(True); z.SetDoNotAllowVias(True); z.SetDoNotAllowZoneFills(True); z.SetDoNotAllowPads(False); z.SetDoNotAllowFootprints(False); z.Outline().NewOutline()
@@ -179,6 +182,7 @@ def back(b):
     S.Simplify(); print('back silk polygons',addpoly(b,K.B_SilkS,S))
     for m in A['metal']:
         for rings in m: addpoly(b,K.B_Cu,pset(rings[0])); addpoly(b,K.B_Mask,pset(rings[0]))
+    for q in A['glints']: addpoly(b,K.B_Cu,metal(glint(*q))); addpoly(b,K.B_Mask,metal(glint(*q)))      # Cassiopeia
     obs=[t.GetEffectiveShape() for t in b.GetTracks() if t.IsOnLayer(K.B_Cu)]+[p.GetEffectiveShape(K.B_Cu) for f in b.GetFootprints() for p in f.Pads() if p.IsOnLayer(K.B_Cu) or p.HasHole()]+[d.GetEffectiveShape() for d in b.GetDrawings() if d.GetLayer()==K.B_Cu]
     kept=dots=0
     for tr in A['traces']:
@@ -220,11 +224,11 @@ def finish(p):
     st='''
 		(stackup
 			(layer "F.SilkS" (type "Top Silk Screen") (color "White"))
-			(layer "F.Mask" (type "Top Solder Mask") (color "Black") (thickness 0.01))
+			(layer "F.Mask" (type "Top Solder Mask") (color "Blue") (thickness 0.01))
 			(layer "F.Cu" (type "copper") (thickness 0.035))
 			(layer "dielectric 1" (type "core") (thickness 1.51) (material "FR4") (epsilon_r 4.5) (loss_tangent 0.02))
 			(layer "B.Cu" (type "copper") (thickness 0.035))
-			(layer "B.Mask" (type "Bottom Solder Mask") (color "Black") (thickness 0.01))
+			(layer "B.Mask" (type "Bottom Solder Mask") (color "Blue") (thickness 0.01))
 			(layer "B.SilkS" (type "Bottom Silk Screen") (color "White"))
 			(copper_finish "HAL lead-free")
 			(dielectric_constraints no)
